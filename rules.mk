@@ -6,4 +6,4 @@ QUANTUM_PAINTER_DRIVERS += sh1106_i2c
 SRC += pfft.qgf.c
 SRC += firmware.qgf.c
 SRC += jetbrains.qff.c
-SRC += screen.c
+SRC += pixel_screen.c

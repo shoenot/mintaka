@@ -52,7 +52,7 @@ static void text_to_buffer(char *text, char *buffer, int length, int line_number
 }
 
 static void clear_buffer(char *buffer) {
-    memset(&buffer, 0, sizeof(buffer));
+    memset(buffer, 0, SCREEN_BUFFER_LENGTH -1);
 }
 
 // Initialize the screen. This function gets called right after keyboard is done booting up.
@@ -93,17 +93,17 @@ static void display_write(int start) {
     hid_timer = timer_read32();
     if (display_updated && !display_timed_out) {
         qp_clear(oled_display);
+        switch (get_highest_layer(layer_state)) {
+            case 0:
+                qp_rect(oled_display, 0, 0, 128, 12, 255, 255, 255, true);
+                display_write_text(45, 0, "MACRO", true);
+                break;
+            case 1:
+                qp_rect(oled_display, 0, 0, 128, 12, 255, 255, 255, true);
+                display_write_text(41, 0, "NUMPAD", true);
+                break;
+        }
         for (int i = start, j = 0; i < start + SCREEN_NUM_LINES; i++, j++) {
-            switch (get_highest_layer(layer_state)) {
-                case 0:
-                    qp_rect(oled_display, 0, 0, 128, 12, 255, 255, 255, true);
-                    display_write_text(45, 0, "MACRO", true);
-                    break;
-                case 1:
-                    qp_rect(oled_display, 0, 0, 128, 12, 255, 255, 255, true);
-                    display_write_text(41, 0, "NUMPAD", true);
-                    break;
-            }
             if (display_updated) {
                 qp_drawtext(oled_display, 0, j * 12 + 14, display_font, screen_data_buffer + i * SCREEN_NUM_CHARS);
             }
@@ -128,6 +128,8 @@ void enc_counter(bool reverse) {
     update_screen();
 }
 
+
+//TODO: clean this up
 void process_hid_data(uint8_t *data, uint8_t length) {
     /********************************************************************************************************
       HID report:
